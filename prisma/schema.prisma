@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model AppState {
+  id              String   @id @default("main")
+  timezone        String
+  lastUpdatedAt   DateTime?
+  refreshStartedAt DateTime?
+  refreshFinishedAt DateTime?
+  refreshStatus   String?  // success|error
+  refreshError    String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model RefreshRun {
+  id         Int      @id @default(autoincrement())
+  startedAt  DateTime @default(now())
+  finishedAt DateTime?
+  status     String   // running|success|error
+  error      String?
+}
+
+model PlayerDayActivity {
+  id        Int      @id @default(autoincrement())
+  playerId  String
+  day       String   // YYYY-MM-DD in APP_TIMEZONE
+  createdAt DateTime @default(now())
+
+  @@unique([playerId, day])
+  @@index([day])
+}
+
+model FirstLogin {
+  playerId      String   @id
+  firstLoginAt  DateTime
+  firstLoginDay String   // YYYY-MM-DD in APP_TIMEZONE
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([firstLoginDay])
+}
+
+model DailyMetrics {
+  day              String   @id // YYYY-MM-DD in APP_TIMEZONE
+  loggedInPlayers  Int
+  newPlayers       Int
+  returningPlayers Int
+  computedAt       DateTime @default(now())
+}
+
+model RetentionMetrics {
+  id          Int      @id @default(autoincrement())
+  cohortDay   String   // YYYY-MM-DD in APP_TIMEZONE
+  horizonDays Int      // 1|7|30
+  cohortSize  Int
+  retained    Int
+  rate        Float
+  computedAt  DateTime @default(now())
+
+  @@unique([cohortDay, horizonDays])
+  @@index([cohortDay])
+}
+
